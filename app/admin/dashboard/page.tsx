@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import AppsFraneo from "@/components/AppsFraneo";
 import { Carte, Chiffre, EnTete, Jauge } from "@/components/Coquille";
 import { euros, formatDate, MISSIONS_OUVERTES } from "@/lib/constantes";
 import { reglesActives } from "@/lib/relances";
@@ -25,6 +26,10 @@ export default async function Dashboard() {
     prisma.relance.count({ where: { envoyeeAt: null, prevueLe: { lte: new Date() }, candidat: { demo: false } } }),
     reglesActives(),
   ]);
+  const [questionsBuddy, besoinsClients] = await Promise.all([
+    prisma.buddyQuestion.count({ where: { statut: "A_TRAITER" } }),
+    prisma.mission.count({ where: { origine: "CLIENT", offres: { none: {} }, statut: { in: MISSIONS_OUVERTES }, entreprise: { demo: false } } }),
+  ]);
 
   const repondues = presentations.filter((p) => p.retourAt);
   const tauxReponse = presentations.length ? Math.round((repondues.length / presentations.length) * 100) : 0;
@@ -37,6 +42,10 @@ export default async function Dashboard() {
   return (
     <>
       <EnTete titre="Dashboard" sous="Vue d'ensemble de votre activité de recrutement" />
+      <div className="bg-white rounded-xl shadow p-5 mb-6">
+        <p className="text-sm font-semibold text-gray-500 mb-3">Vos applications Franeo</p>
+        <AppsFraneo compact />
+      </div>
 
       <div className="grid gap-4 mb-6" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))" }}>
         <Chiffre label="Offres publiées" valeur={offresActives} href="/admin/offres" />
@@ -47,6 +56,8 @@ export default async function Dashboard() {
         <Chiffre label="Honoraires facturés" valeur={euros(factures._sum.honoraires ?? 0)} href="/admin/facturation" />
         <Chiffre label="Demandes d'accès" valeur={demandes} href="/admin/parametres/demandes" />
         <Chiffre label="Relances à envoyer" valeur={relancesDues} href="/admin/relances" />
+        <Chiffre label="Questions Buddy à traiter" valeur={questionsBuddy} href="/admin/communication/buddy" />
+        <Chiffre label="Besoins clients sans offre" valeur={besoinsClients} note={besoinsClients ? "offre à publier" : undefined} href="/admin/missions" />
       </div>
 
       <div className="grid gap-6 mb-6" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))" }}>

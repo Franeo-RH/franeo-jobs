@@ -63,10 +63,11 @@ export default function Navbar({ role, prenom }: NavbarProps) {
         { href: "/admin/dashboard", label: "Dashboard", icon: "/DASHBOARD-LOGO.png" },
         { href: "/admin/clients", label: "Clients", icon: "/ENTREPRISE-LOGO.png" },
         { href: "/admin/missions", label: "Missions", icon: "/TICKET-LOGO.png", actifSur: ["/admin/pipeline", "/admin/matching"] },
-        { href: "/admin/offres", label: "Offres", icon: "/COMMUNICATION-LOGO.png", actifSur: ["/admin/questionnaires", "/admin/sourcing"] },
+        { href: "/admin/offres", label: "Offres", icon: "/ACTUALITE-LOGO.png", actifSur: ["/admin/questionnaires", "/admin/sourcing"] },
         { href: "/admin/candidats", label: "Candidats", icon: "/SALARIE-LOGO.png", actifSur: ["/admin/relances"] },
         { href: "/admin/presentations", label: "Présentations", icon: "/HELPDESK-LOGO.png" },
         { href: "/admin/facturation", label: "Facturation", icon: "/PAIE-LOGO.png" },
+        { href: "/admin/communication", label: "Communication", icon: "/COMMUNICATION-LOGO.png" },
         { href: "/admin/parametres", label: "Paramètres", icon: "/FAQ-LOGO.png" },
       ]
     : role === "PUBLIC"
@@ -118,8 +119,7 @@ export default function Navbar({ role, prenom }: NavbarProps) {
     <nav className="fr-nav">
       <div className="fr-nav-barre">
         <Link href={{ ADMIN: "/admin/dashboard", CLIENT: "/client/dashboard", CANDIDAT: "/candidat", PUBLIC: "/offres" }[role]} className="fr-nav-logo" aria-label="Accueil Franeo Jobs">
-          <Image src="/FRANEO-Logo-Violet.png" alt="Franeo Jobs" width={52} height={41} style={{ objectFit: "contain" }} priority />
-          <span style={{ color: "#c4b5fd", fontWeight: 800, fontSize: "13px", letterSpacing: "0.12em", marginLeft: "10px" }}>JOBS</span>
+          <Image src="/FRANEO-Jobs-Logo.png" alt="Franeo Jobs" width={46} height={56} style={{ objectFit: "contain" }} priority />
         </Link>
 
         {/* Ordinateur : onglets centrés */}

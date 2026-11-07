@@ -9,7 +9,12 @@ export async function POST(request: NextRequest) {
   }
   const t = await prisma.tokenReset.findUnique({ where: { token } });
   if (!t || t.expireAt < new Date()) return NextResponse.json({ erreur: "Ce lien a expiré. Refaites une demande." }, { status: 400 });
-  await prisma.utilisateur.update({ where: { id: t.utilisateurId }, data: { motDePasse: await bcrypt.hash(motDePasse, 10) } });
+  const avant = await prisma.utilisateur.findUnique({ where: { id: t.utilisateurId } });
+  // Un candidat invité ou jamais activé : choisir son mot de passe active aussi son espace
+  const u = await prisma.utilisateur.update({
+    where: { id: t.utilisateurId },
+    data: { motDePasse: await bcrypt.hash(motDePasse, 10), ...(avant?.role === "CANDIDAT" ? { actif: true } : {}) },
+  });
   await prisma.tokenReset.deleteMany({ where: { utilisateurId: t.utilisateurId } });
-  return NextResponse.json({ succes: true });
+  return NextResponse.json({ succes: true, role: u.role });
 }

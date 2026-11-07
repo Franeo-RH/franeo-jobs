@@ -7,6 +7,8 @@ import { prisma } from "@/lib/prisma";
 import { exigerAdmin } from "@/lib/session";
 import { slugifier } from "@/lib/constantes";
 import { envoyerAlertesOffre } from "@/lib/alertes";
+import { nouvelleReferenceMission } from "@/lib/references";
+import { jsonQuestionsPerso } from "@/lib/questions-perso";
 import { liste, nbr, txt, vers } from "./outils";
 
 // ───────── Clients ─────────
@@ -83,14 +85,14 @@ export async function creerMission(fd: FormData) {
   const poste = txt(fd, "poste");
   const lieu = txt(fd, "lieu");
   if (!entrepriseId || !poste || !lieu) redirect(vers("/admin/missions/nouveau", "Client, poste et lieu sont obligatoires."));
-  const annee = new Date().getFullYear();
-  const n = (await prisma.mission.count({ where: { reference: { startsWith: `M-${annee}-` } } })) + 1;
   const m = await prisma.mission.create({
     data: {
-      reference: `M-${annee}-${String(n).padStart(3, "0")}`, entrepriseId, poste, lieu, categorie: txt(fd, "categorie") || "Autres",
+      reference: await nouvelleReferenceMission(), entrepriseId, poste, lieu, categorie: txt(fd, "categorie") || "Autres",
       nbPostes: Math.max(1, Math.round(nbr(fd, "nbPostes") ?? 1)), contrat: txt(fd, "contrat") || "CDI",
       salaireMin: nbr(fd, "salaireMin"), salaireMax: nbr(fd, "salaireMax"), competences: liste(fd, "competences"),
       description: txt(fd, "description") || null, consultant: txt(fd, "consultant") || null, statut: txt(fd, "statut") || "OUVERTE",
+      taches: txt(fd, "taches") || null, profilRecherche: txt(fd, "profilRecherche") || null, avantages: txt(fd, "avantages") || null,
+      questionsPerso: jsonQuestionsPerso(txt(fd, "questionsPerso")),
     },
   });
   revalidatePath("/admin/missions");
@@ -135,7 +137,7 @@ export async function creerOffre(fd: FormData) {
     data: {
       slug: await slugUnique(titre), titre, lieu, description, missionId: txt(fd, "missionId") || null, categorie: txt(fd, "categorie") || "Autres",
       contrat: txt(fd, "contrat") || "CDI", salaire: txt(fd, "salaire") || null, taches: txt(fd, "taches") || null, profil: txt(fd, "profil") || null,
-      competences: liste(fd, "competences"), avantages: txt(fd, "avantages") || null, questionnaire: txt(fd, "questionnaire") || "auto", seuilTest: Math.max(0, Math.min(100, Math.round(nbr(fd, "seuilTest") ?? 0))),
+      competences: liste(fd, "competences"), avantages: txt(fd, "avantages") || null, questionnaire: txt(fd, "questionnaire") || "auto", seuilTest: Math.max(0, Math.min(100, Math.round(nbr(fd, "seuilTest") ?? 0))), questionsPerso: jsonQuestionsPerso(txt(fd, "questionsPerso")),
       diffusion: fd.getAll("diffusion").map(String), statut: publier ? "PUBLIEE" : "BROUILLON", publieeAt: publier ? new Date() : null,
     },
   });
@@ -154,7 +156,7 @@ export async function majOffre(fd: FormData) {
       titre: txt(fd, "titre"), lieu: txt(fd, "lieu"), description: txt(fd, "description"), categorie: txt(fd, "categorie") || "Autres",
       contrat: txt(fd, "contrat") || "CDI", salaire: txt(fd, "salaire") || null, taches: txt(fd, "taches") || null, profil: txt(fd, "profil") || null,
       competences: liste(fd, "competences"), avantages: txt(fd, "avantages") || null, questionnaire: txt(fd, "questionnaire") || "auto",
-      seuilTest: Math.max(0, Math.min(100, Math.round(nbr(fd, "seuilTest") ?? 0))), diffusion: fd.getAll("diffusion").map(String),
+      seuilTest: Math.max(0, Math.min(100, Math.round(nbr(fd, "seuilTest") ?? 0))), questionsPerso: jsonQuestionsPerso(txt(fd, "questionsPerso")), diffusion: fd.getAll("diffusion").map(String),
     },
   });
   revalidatePath(`/admin/offres/${id}`);

@@ -9,7 +9,7 @@ export default function Coquille({ session, children, pied }: { session: { role:
       <Navbar role={role} prenom={session.prenom} />
       <div className="flex">
         <Sidebar role={role} />
-        <main className="flex-1 p-10 min-w-0">{children}{pied}</main>
+        <main className="flex-1 p-4 md:p-10" style={{ minWidth: 0 }}>{children}{pied}</main>
       </div>
     </div>
   );

@@ -50,6 +50,15 @@ export default async function NouvellePresentation({ searchParams }: { searchPar
               </>
             )}
             <div><label className={L}>Destinataires (e-mails séparés par des virgules)</label><input name="destinataires" className={champ} placeholder="Par défaut : tous les accès actifs du client" /></div>
+            <label className="flex items-start gap-3 bg-violet-50 rounded-lg px-4 py-3">
+              <input type="checkbox" name="anonyme" value="oui" className="mt-1 accent-violet-600" />
+              <span><b>Présenter en anonyme</b> — le client voit « Candidat C-… » et reçoit le dossier anonymisé (sans nom, coordonnées ni LinkedIn). Le CV complet et les coordonnées sont débloqués automatiquement quand il clique « Retenir ».</span>
+            </label>
+            <label className="flex items-center gap-3 text-sm">
+              <input type="checkbox" name="prevenirCandidat" value="oui" defaultChecked className="accent-violet-600"/>
+              <span>Prévenir le candidat par e-mail que son profil a été présenté</span>
+            </label>
+            <input type="hidden" name="prevenirCandidat" value="non" />
             <div><label className={L}>Votre avis de consultant</label><textarea name="avis" rows={3} className={champ} /></div>
             <div><label className={L}>Synthèse d&apos;entretien</label><textarea name="synthese" rows={4} className={champ} /></div>
             <div><BoutonAction confirmation={`Envoyer ce dossier à ${mission.entreprise.nom} ?`}>{anterieure ? "Confirmer et envoyer malgré le doublon" : "Envoyer le dossier au client"}</BoutonAction></div>

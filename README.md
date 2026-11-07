@@ -23,6 +23,14 @@ La page de connexion propose aussi **« Tester la démo client »** (faux client
 
 ---
 
+## Nouveautés V5
+- Présentation Franeo RH en violet, nouveau logo Franeo Jobs et icône, liens rapides vers les 6 apps Franeo sur les dashboards.
+- Candidats : inscription avec téléphone, ville, métier, LinkedIn ; 1 CV ; renvoi du lien d'activation ; mot de passe oublié ; bouton « Je ne sais pas » à chaque question.
+- Admin : CV consultable dans l'app, **CV anonymisé en 1 clic** (PDF), présentation anonyme au client, réponses question par question, questions personnalisées par offre, e-mails automatiques au candidat.
+- Client : « Nouveau recrutement » : ses informations préremplissent l'offre d'emploi.
+- Modifier / supprimer partout (clients, accès, missions, offres, candidats, notes, entretiens, factures, équipe, demandes).
+- **Buddy** pour l'équipe, les clients, les candidats et les visiteurs ; les questions sans réponse arrivent dans **Communication → Buddy** et vos réponses sont réutilisées automatiquement.
+
 ## Mise en ligne, pas à pas
 
 ### 1. Mettre le code sur GitHub
@@ -80,6 +88,7 @@ Le code fonctionne aussi avec tout autre hébergeur compatible S3 (Scaleway, Clo
 | `MAIL_ADMIN` | Où arrivent les alertes (nouvelles candidatures, retours clients) |
 | `CRON_SECRET` | Mot de passe long et aléatoire qui protège les tâches automatiques |
 | `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_BUCKET` | Stockage des CV chez OVHcloud ou autre hébergeur S3 (facultatif) |
+| `NEXT_PUBLIC_URL_RH` (facultatif) | Adresse de Franeo RH pour le lien rapide (par défaut https://app.franeo-rh.com) |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Premier compte admin (utilisés par `npx prisma db seed`) |
 
 ## Premiers pas conseillés

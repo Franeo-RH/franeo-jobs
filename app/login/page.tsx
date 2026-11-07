@@ -60,7 +60,7 @@ export default function LoginPage() {
     <main className="min-h-screen bg-gray-100 flex items-center justify-center p-4">
       <div className="bg-white rounded-xl shadow p-10 w-full max-w-md">
         <div className="flex justify-center mb-6">
-          <Image src="/FRANEO-Logo-Violet.png" alt="Franeo Jobs" width={130} height={102} style={{ objectFit: "contain" }} />
+          <Image src="/FRANEO-Jobs-Logo.png" alt="Franeo Jobs" width={150} height={150} style={{ objectFit: "contain", width: 150, height: "auto" }} />
         </div>
 
         <p className="text-gray-500 text-center mb-8">Espace client et espace recruteur de FRANEO RH.</p>

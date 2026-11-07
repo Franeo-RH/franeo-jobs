@@ -6,6 +6,7 @@ import BoutonAction from "@/components/BoutonAction";
 import FormulaireOffre from "@/components/FormulaireOffre";
 import { majOffre, statutOffre } from "@/lib/actions/gestion";
 import { STATUTS_OFFRE, formatDate } from "@/lib/constantes";
+import { supprimerOffre } from "@/lib/actions/edition";
 import { APP_URL } from "@/lib/notifications";
 
 export const dynamic = "force-dynamic";
@@ -26,6 +27,7 @@ export default async function FicheOffre({ params }: { params: Promise<{ id: str
         {o.statut === "PUBLIEE" && bouton("SUSPENDUE", "⏸ Suspendre")}
         {o.statut === "PUBLIEE" && bouton("POURVUE", "✅ Marquer pourvue")}
         {o.statut !== "ARCHIVEE" && bouton("ARCHIVEE", "🗄 Archiver", "Archiver cette offre ? Elle ne sera plus visible.")}
+        <form action={supprimerOffre}><input type="hidden" name="id" value={o.id} /><BoutonAction confirmation="Supprimer définitivement cette offre ? Les candidatures reçues restent sur les fiches des candidats." className="bg-red-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-red-700">🗑️ Supprimer</BoutonAction></form>
       </EnTete>
       {o.statut === "PUBLIEE" && (
         <Carte titre="Liens de diffusion (multi-sourcing)">

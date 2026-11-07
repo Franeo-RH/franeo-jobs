@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { exigerClient } from "@/lib/session";
 import { EnTete, Pastille, champ } from "@/components/Coquille";
 import BoutonExport from "@/components/BoutonExport";
+import { nomPourClient } from "@/lib/dossier-anonyme";
 import { STATUTS_PRESENTATION, formatDate } from "@/lib/constantes";
 
 export const dynamic = "force-dynamic";
@@ -29,7 +30,7 @@ export default async function CandidatsClient({ searchParams }: { searchParams: 
           <tbody>
             {liste.map((p) => (
               <tr key={p.id} className="border-b last:border-0">
-                <td data-label="Candidat" className="py-3"><Link href={`/client/candidats/${p.id}`} className="font-semibold text-violet-700 hover:underline">{p.candidat.prenom} {p.candidat.nom}</Link><p className="text-xs text-gray-500">{p.candidat.poste || p.candidat.metier}</p></td>
+                <td data-label="Candidat" className="py-3"><Link href={`/client/candidats/${p.id}`} className="font-semibold text-violet-700 hover:underline">{nomPourClient(p)}</Link><p className="text-xs text-gray-500">{p.candidat.poste || p.candidat.metier}</p></td>
                 <td data-label="Mission">{p.mission.poste}</td><td data-label="Ville">{p.candidat.ville || "—"}</td><td data-label="Reçu le">{formatDate(p.envoyeAt)}</td>
                 <td data-label="Statut"><Pastille def={STATUTS_PRESENTATION[p.statut]} /></td>
               </tr>

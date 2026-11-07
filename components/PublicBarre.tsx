@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import Coquille from "@/components/Coquille";
+import Buddy from "@/components/Buddy";
 import { getSession } from "@/lib/session";
 
 /** Barre noire et pied de page des pages ouvertes à tous (candidats, sans compte) */
@@ -8,8 +9,7 @@ export function PublicBarre() {
   return (
     <header className="fr-public-barre">
       <Link href="/offres" aria-label="Franeo Jobs, accueil" style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-        <Image src="/FRANEO-Logo-Violet.png" alt="Franeo" width={52} height={41} style={{ objectFit: "contain" }} priority />
-        <span style={{ color: "#c4b5fd", fontWeight: 800, fontSize: "13px", letterSpacing: "0.12em" }}>JOBS</span>
+        <Image src="/FRANEO-Jobs-Logo.png" alt="Franeo Jobs" width={56} height={56} style={{ objectFit: "contain" }} priority />
       </Link>
       <nav style={{ display: "flex", gap: "20px", alignItems: "center", flexWrap: "wrap" }}>
         <Link href="/offres">Offres d&apos;emploi</Link>
@@ -35,5 +35,10 @@ export function PublicPied() {
 export async function PagePublique({ children }: { children: React.ReactNode }) {
   const s = await getSession();
   const session = s?.role === "CANDIDAT" ? { role: "CANDIDAT", prenom: s.prenom } : { role: "PUBLIC", prenom: "" };
-  return <Coquille session={session} pied={<PublicPied />}>{children}</Coquille>;
+  return (
+    <>
+      <Coquille session={session} pied={<PublicPied />}>{children}</Coquille>
+      <Buddy role={session.role === "CANDIDAT" ? "CANDIDAT" : "PUBLIC"} />
+    </>
+  );
 }

@@ -5,6 +5,7 @@ import { Carte, EnTete, Pastille, champ } from "@/components/Coquille";
 import Alerte from "@/components/Alerte";
 import BoutonAction from "@/components/BoutonAction";
 import { basculerAcces, basculerClient, creerAccesClient, majClient } from "@/lib/actions/gestion";
+import { supprimerAcces, supprimerClient } from "@/lib/actions/edition";
 import { STATUTS_MISSION, STATUTS_PRESENTATION, formatDate } from "@/lib/constantes";
 
 export const dynamic = "force-dynamic";
@@ -57,7 +58,7 @@ export default async function FicheClient({ params, searchParams }: { params: Pr
                 <td data-label="Nom" className="py-2">{u.prenom} {u.nom}</td>
                 <td data-label="E-mail">{u.email}</td>
                 <td data-label="Statut">{u.actif ? "Actif" : "Désactivé"}</td>
-                <td data-label=""><form action={basculerAcces}><input type="hidden" name="id" value={u.id} /><BoutonAction className="text-sm text-violet-700 underline">{u.actif ? "Désactiver" : "Réactiver"}</BoutonAction></form></td>
+                <td data-label=""><div className="flex gap-3"><form action={basculerAcces}><input type="hidden" name="id" value={u.id} /><BoutonAction className="text-sm text-violet-700 underline">{u.actif ? "Désactiver" : "Réactiver"}</BoutonAction></form><form action={supprimerAcces}><input type="hidden" name="id" value={u.id} /><BoutonAction confirmation={`Supprimer l'accès de ${u.email} ?`} className="text-sm text-red-600 underline">Supprimer</BoutonAction></form></div></td>
               </tr>
             ))}
             {c.utilisateurs.length === 0 && <tr><td colSpan={4} className="py-4 text-gray-500">Aucun accès. Créez-en un ci-dessous.</td></tr>}
@@ -103,6 +104,10 @@ export default async function FicheClient({ params, searchParams }: { params: Pr
             {c.presentations.length === 0 && <tr><td colSpan={4} className="py-4 text-gray-500">Aucune présentation.</td></tr>}
           </tbody>
         </table>
+      </Carte>
+      <Carte titre="Supprimer le client">
+        <p className="text-sm text-gray-600 mb-3">Supprime le client, ses accès et ses missions. Impossible s&apos;il a déjà reçu des candidats ou des factures : utilisez alors « Suspendre ».</p>
+        <form action={supprimerClient}><input type="hidden" name="id" value={c.id} /><BoutonAction confirmation={`Supprimer définitivement ${c.nom} ?`} className="bg-red-600 text-white px-5 py-2 rounded-lg font-semibold hover:bg-red-700">🗑️ Supprimer le client</BoutonAction></form>
       </Carte>
     </>
   );

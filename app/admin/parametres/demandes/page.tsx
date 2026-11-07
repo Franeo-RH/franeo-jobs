@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { Carte, EnTete } from "@/components/Coquille";
 import BoutonAction from "@/components/BoutonAction";
 import { traiterDemande } from "@/lib/actions/gestion";
+import { supprimerDemande } from "@/lib/actions/edition";
 import { formatDate } from "@/lib/constantes";
 
 export const dynamic = "force-dynamic";
@@ -20,7 +21,7 @@ export default async function Demandes() {
                 <td data-label="Société" className="py-2 font-semibold">{d.societe}</td><td data-label="Contact">{d.prenom} {d.nom}</td>
                 <td data-label="E-mail"><a href={`mailto:${d.email}`} className="text-violet-700 underline">{d.email}</a></td><td data-label="Téléphone">{d.telephone || "—"}</td>
                 <td data-label="Message">{d.message || "—"}</td><td data-label="Reçue le">{formatDate(d.createdAt)}</td>
-                <td data-label="">{d.statut === "NOUVELLE" ? <form action={traiterDemande}><input type="hidden" name="id" value={d.id} /><BoutonAction className="text-sm text-violet-700 underline">Marquer traitée</BoutonAction></form> : <span className="text-sm text-green-700">Traitée</span>}</td>
+                <td data-label=""><div className="flex gap-3">{d.statut === "NOUVELLE" ? <form action={traiterDemande}><input type="hidden" name="id" value={d.id} /><BoutonAction className="text-sm text-violet-700 underline">Marquer traitée</BoutonAction></form> : <span className="text-sm text-green-700">Traitée</span>}<form action={supprimerDemande}><input type="hidden" name="id" value={d.id} /><BoutonAction confirmation="Supprimer cette demande ?" className="text-sm text-red-600 underline">Supprimer</BoutonAction></form></div></td>
               </tr>
             ))}
             {demandes.length === 0 && <tr><td colSpan={7} className="py-6 text-gray-500">Aucune demande.</td></tr>}

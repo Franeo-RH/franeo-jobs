@@ -23,6 +23,7 @@ type Props = {
   categories: string[];
   source: string;
   questionnaireDeLOffre: string | null;
+  questionsPerso?: { q: string; type: "libre" | "ouinon" | "choix"; options?: string[] }[];
   profil: Partial<Record<"prenom" | "nom" | "email" | "telephone" | "ville" | "linkedin" | "metier" | "poste" | "experience" | "niveau" | "disponibilite" | "mobilite" | "teletravail" | "salaireSouhaite" | "preavis" | "competences", string>> & { aDejaCv?: boolean };
 };
 
@@ -33,7 +34,7 @@ const etiquette = "block text-sm font-semibold mb-1";
  * Formulaire public (sans compte) : informations + CV, puis questionnaire de présélection adapté au poste,
  * puis confirmation. Sert à postuler à une offre et à déposer un CV spontané.
  */
-export default function FormulaireCandidature({ offre, cleFixe, questionnaires, parCategorie, categories, source, profil }: Props) {
+export default function FormulaireCandidature({ offre, cleFixe, questionnaires, parCategorie, categories, source, profil, questionsPerso = [] }: Props) {
   const [etape, setEtape] = useState<"infos" | "test" | "fait">("infos");
   const p = profil;
   const [f, setF] = useState({
@@ -48,6 +49,7 @@ export default function FormulaireCandidature({ offre, cleFixe, questionnaires, 
   const [erreur, setErreur] = useState("");
   const [envoi, setEnvoi] = useState(false);
   const [debutTest, setDebutTest] = useState<number | null>(null);
+  const [repPerso, setRepPerso] = useState<string[]>(questionsPerso.map(() => ""));
   const [ecoule, setEcoule] = useState(0);
 
   // Chronomètre indicatif pendant le questionnaire (le temps passé est transmis au consultant)
@@ -84,6 +86,7 @@ export default function FormulaireCandidature({ offre, cleFixe, questionnaires, 
     if (consentement) data.append("consentement", "on");
     if (cv) data.append("cv", cv);
     data.append("reponses", JSON.stringify(rep));
+    if (questionsPerso.length) data.append("reponsesPerso", JSON.stringify(repPerso));
     if (debutTest !== null) data.append("dureeTestSec", String(Math.round((Date.now() - debutTest) / 1000)));
     try {
       const res = await fetch("/api/candidature", { method: "POST", body: data });
@@ -106,8 +109,8 @@ export default function FormulaireCandidature({ offre, cleFixe, questionnaires, 
     if (!offre && !f.metier) return setErreur("Choisissez votre métier.");
     if (!consentement) return setErreur("Cochez la case de consentement pour continuer.");
     if (!offre && !cv && !profil.aDejaCv) return setErreur("Ajoutez votre CV (PDF ou Word) pour déposer votre candidature.");
-    if (questionnaire) {
-      setReponses(new Array(questionnaire.questions.length).fill(null));
+    if (questionnaire || questionsPerso.length) {
+      if (questionnaire) setReponses(new Array(questionnaire.questions.length).fill(null));
       if (debutTest === null) setDebutTest(Date.now());
       setEtape("test");
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -118,7 +121,9 @@ export default function FormulaireCandidature({ offre, cleFixe, questionnaires, 
 
   function validerTest(e: React.FormEvent) {
     e.preventDefault();
-    if (!questionnaire) return;
+    const manquePerso = questionsPerso.some((q, i) => q.type !== "libre" && !repPerso[i]);
+    if (manquePerso) return setErreur("Répondez aux questions de l'entreprise (Oui / Non ou choix).");
+    if (!questionnaire) return envoyer([]);
     const manque = questionnaire.questions.some((q, i) => q.type !== "libre" && (reponses[i] === null || reponses[i] === undefined));
     if (manque) return setErreur("Répondez à toutes les questions à choix pour envoyer votre candidature.");
     envoyer(reponses);
@@ -142,16 +147,18 @@ export default function FormulaireCandidature({ offre, cleFixe, questionnaires, 
     );
   }
 
-  if (etape === "test" && questionnaire) {
+  if (etape === "test" && (questionnaire || questionsPerso.length)) {
     return (
       <form onSubmit={validerTest}>
+        {questionnaire && (
+          <>
         <div className="rounded-lg bg-violet-50 text-violet-900 px-4 py-3 mb-6">
           <div className="flex justify-between gap-3 flex-wrap">
             <p className="font-bold">Questionnaire de présélection · environ {questionnaire.dureeMin} minutes</p>
             <p className="font-mono font-bold" aria-live="off" title="Temps écoulé">⏱ {String(Math.floor(ecoule / 60)).padStart(2, "0")}:{String(ecoule % 60).padStart(2, "0")}</p>
           </div>
           <p className="text-sm mt-1">{reponses.filter((r) => r !== null && r !== "").length} / {questionnaire.questions.length} réponses</p>
-          <p className="text-sm mt-1">Il n&apos;y a pas de piège : répondez comme vous travaillez. Il aide le consultant à mieux comprendre votre profil.</p>
+          <p className="text-sm mt-1">Il n&apos;y a pas de piège : répondez comme vous travaillez. Si vous ne savez pas, cliquez « Je ne sais pas » plutôt que de répondre au hasard.</p>
         </div>
         {PARTIES.map((p) => {
           const indices = questionnaire.questions.map((q, i) => ({ q, i })).filter((x) => x.q.partie === p.code);
@@ -189,6 +196,12 @@ export default function FormulaireCandidature({ offre, cleFixe, questionnaires, 
                       <span>{o}</span>
                     </label>
                   ))}
+                  {q.type === "qcm" && (
+                    <button type="button" onClick={() => poser(i, -1)} aria-pressed={reponses[i] === -1}
+                      className={`mt-2 px-4 py-2 rounded-lg text-sm font-semibold border ${reponses[i] === -1 ? "bg-gray-700 text-white border-gray-700" : "bg-white text-gray-600 border-gray-300 hover:bg-gray-50"}`}>
+                      🤷 Je ne sais pas
+                    </button>
+                  )}
                   {q.type === "echelle" && (
                     <div>
                       <div className="flex gap-2 flex-wrap">
@@ -208,6 +221,32 @@ export default function FormulaireCandidature({ offre, cleFixe, questionnaires, 
             </div>
           );
         })}
+          </>
+        )}
+        {questionsPerso.length > 0 && (
+          <div className="mb-6">
+            <h3 className="text-lg font-bold text-violet-700 mb-1">Questions de l&apos;entreprise</h3>
+            <p className="text-sm text-gray-600 mb-3">Quelques questions propres à ce poste.</p>
+            {questionsPerso.map((q, i) => (
+              <fieldset key={i} className="border rounded-xl p-4 mb-3">
+                <legend className="px-2 font-semibold">{i + 1}. {q.q}</legend>
+                {q.type === "libre" && (
+                  <textarea rows={3} className={champ} value={repPerso[i]} onChange={(e) => setRepPerso((r) => r.map((x, j) => (j === i ? e.target.value : x)))} placeholder="Votre réponse" />
+                )}
+                {q.type !== "libre" && (
+                  <div className="flex gap-2 flex-wrap">
+                    {(q.type === "ouinon" ? ["Oui", "Non"] : q.options || []).map((o) => (
+                      <button key={o} type="button" aria-pressed={repPerso[i] === o} onClick={() => setRepPerso((r) => r.map((x, j) => (j === i ? o : x)))}
+                        className={`px-4 py-2 rounded-lg font-semibold border ${repPerso[i] === o ? "bg-violet-600 text-white border-violet-600" : "bg-white text-gray-700"}`}>{o}</button>
+                    ))}
+                    <button type="button" aria-pressed={repPerso[i] === "Je ne sais pas"} onClick={() => setRepPerso((r) => r.map((x, j) => (j === i ? "Je ne sais pas" : x)))}
+                      className={`px-4 py-2 rounded-lg text-sm font-semibold border ${repPerso[i] === "Je ne sais pas" ? "bg-gray-700 text-white border-gray-700" : "bg-white text-gray-600 border-gray-300"}`}>🤷 Je ne sais pas</button>
+                  </div>
+                )}
+              </fieldset>
+            ))}
+          </div>
+        )}
         {erreur && <p className="text-red-600 mb-3" role="alert">{erreur}</p>}
         <div className="flex gap-3 flex-wrap">
           <button type="button" onClick={() => { setEtape("infos"); setErreur(""); }} className="bg-gray-100 text-gray-800 px-5 py-3 rounded-lg font-semibold">← Retour</button>
@@ -266,7 +305,7 @@ export default function FormulaireCandidature({ offre, cleFixe, questionnaires, 
       {erreur && <p className="text-red-600" role="alert">{erreur}</p>}
       <div>
         <button type="submit" disabled={envoi} className="fr-bouton-violet">
-          {envoi ? "Envoi en cours…" : questionnaire ? "Continuer vers le questionnaire →" : "Envoyer ma candidature"}
+          {envoi ? "Envoi en cours…" : questionnaire || questionsPerso.length ? "Continuer vers le questionnaire →" : "Envoyer ma candidature"}
         </button>
         {questionnaire && <p className="text-xs text-gray-500 mt-2">Étape suivante : un court questionnaire d&apos;environ {questionnaire.dureeMin} minutes.</p>}
       </div>

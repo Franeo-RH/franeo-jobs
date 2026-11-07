@@ -4,6 +4,7 @@ import { EnTete, Pastille, Chiffre } from "@/components/Coquille";
 import BoutonAction from "@/components/BoutonAction";
 import BoutonExport from "@/components/BoutonExport";
 import { statutFacture } from "@/lib/actions/gestion";
+import { majFacture, supprimerFacture } from "@/lib/actions/edition";
 import { STATUTS_FACTURE, euros, formatDate } from "@/lib/constantes";
 
 export const dynamic = "force-dynamic";
@@ -37,7 +38,23 @@ export default async function Facturation() {
                   <td data-label="Mission">{f.mission.reference}</td><td data-label="Salaire">{euros(f.salaireAnnuel)}</td><td data-label="Taux">{f.taux} %</td>
                   <td data-label="Honoraires"><b>{euros(f.honoraires)}</b></td><td data-label="Embauche">{formatDate(f.dateEmbauche)}</td><td data-label="Fin de garantie">{formatDate(f.finGarantie)}</td>
                   <td data-label="Statut"><Pastille def={STATUTS_FACTURE[f.statut]} /></td>
-                  <td data-label="">{suite && <form action={statutFacture}><input type="hidden" name="id" value={f.id} /><input type="hidden" name="statut" value={suite} /><BoutonAction className="text-sm text-violet-700 underline">{libelle[suite]}</BoutonAction></form>}</td>
+                  <td data-label="">
+                    <div className="flex flex-col gap-1 items-start">
+                      {suite && <form action={statutFacture}><input type="hidden" name="id" value={f.id} /><input type="hidden" name="statut" value={suite} /><BoutonAction className="text-sm text-violet-700 underline">{libelle[suite]}</BoutonAction></form>}
+                      <details>
+                        <summary className="text-sm text-gray-600 cursor-pointer">✏️ Modifier</summary>
+                        <form action={majFacture} className="flex flex-col gap-2 mt-2 text-sm" style={{ minWidth: 220 }}>
+                          <input type="hidden" name="id" value={f.id} />
+                          <label>Salaire annuel <input name="salaireAnnuel" defaultValue={f.salaireAnnuel} className="border rounded px-2 py-1 w-full text-black bg-white" /></label>
+                          <label>Taux (%) <input name="taux" defaultValue={f.taux} className="border rounded px-2 py-1 w-full text-black bg-white" /></label>
+                          <label>Embauche <input type="date" name="dateEmbauche" defaultValue={f.dateEmbauche.toISOString().slice(0, 10)} className="border rounded px-2 py-1 w-full text-black bg-white" /></label>
+                          <label>Fin de garantie <input type="date" name="finGarantie" defaultValue={f.finGarantie.toISOString().slice(0, 10)} className="border rounded px-2 py-1 w-full text-black bg-white" /></label>
+                          <BoutonAction className="bg-violet-600 text-white px-3 py-1 rounded font-semibold">Enregistrer</BoutonAction>
+                        </form>
+                        <form action={supprimerFacture} className="mt-2"><input type="hidden" name="id" value={f.id} /><BoutonAction confirmation="Supprimer cette facture ?" className="text-sm text-red-600 underline">🗑️ Supprimer</BoutonAction></form>
+                      </details>
+                    </div>
+                  </td>
                 </tr>
               );
             })}

@@ -9,6 +9,7 @@ import { APP_URL, envoyerMail } from "@/lib/notifications";
 import { envoyerRelance, planifierRelances } from "@/lib/relances";
 import { liste, nbr, txt, vers } from "./outils";
 import { supprimerAncienCv } from "@/lib/stockage";
+import { referenceAnonyme } from "@/lib/dossier-anonyme";
 
 const nomAdmin = (s: { prenom: string; nom: string }) => `${s.prenom} ${s.nom}`.trim();
 
@@ -185,11 +186,12 @@ export async function presenterCandidat(fd: FormData) {
   const p = await prisma.presentation.create({
     data: {
       candidatId, missionId, entrepriseId: e.id, consultant: nomAdmin(s), destinataires: emails,
-      avis: txt(fd, "avis") || null, synthese: txt(fd, "synthese") || null,
+      avis: txt(fd, "avis") || null, synthese: txt(fd, "synthese") || null, anonyme: txt(fd, "anonyme") === "oui",
     },
   });
+  const nomVisible = p.anonyme ? `Candidat ${referenceAnonyme(candidatId)}` : `${candidat!.prenom} ${candidat!.nom}`;
   await journaliser({
-    type: "ENVOI", detail: `Dossier de ${candidat!.prenom} ${candidat!.nom} envoyé pour la mission ${mission!.reference} (${mission!.poste}) à ${emails.join(", ") || "aucun destinataire"}`,
+    type: "ENVOI", detail: `Dossier de ${nomVisible}${p.anonyme ? " (anonymisé)" : ""} envoyé pour la mission ${mission!.reference} (${mission!.poste}) à ${emails.join(", ") || "aucun destinataire"}`,
     acteur: nomAdmin(s), presentationId: p.id, candidatId, entrepriseId: e.id,
   });
   if (anterieure) {
@@ -209,8 +211,23 @@ export async function presenterCandidat(fd: FormData) {
   if (emails.length) {
     await envoyerMail({
       a: emails, sujet: `Nouveau candidat pour « ${mission!.poste} »`, titre: "Un candidat vous est présenté",
-      lignes: [`${candidat!.prenom} ${candidat!.nom.charAt(0)}. — ${candidat!.poste || candidat!.metier}`, p.avis ? `Avis du consultant : ${p.avis}` : "Retrouvez son dossier complet, son CV et donnez votre retour en un clic."],
+      lignes: [
+        `${p.anonyme ? nomVisible : `${candidat!.prenom} ${candidat!.nom.charAt(0)}.`} — ${candidat!.poste || candidat!.metier}`,
+        p.avis ? `Avis du consultant : ${p.avis}` : "Retrouvez son dossier complet et donnez votre retour en un clic.",
+        ...(p.anonyme ? ["Le dossier est anonymisé : les coordonnées et le CV complet vous sont transmis dès que vous retenez le candidat."] : []),
+      ],
       lien: `/client/candidats/${p.id}`, bouton: "Consulter le dossier", pixelSuivi: `${APP_URL}/api/suivi/${p.id}`,
+    });
+  }
+  // E-mail automatique au candidat : son profil vient d'être présenté
+  if (candidat!.email && txt(fd, "prevenirCandidat") !== "non") {
+    await envoyerMail({
+      a: candidat!.email, sujet: `Votre profil a été présenté pour « ${mission!.poste} »`, titre: `Bonjour ${candidat!.prenom},`,
+      lignes: [
+        `Bonne nouvelle : FRANEO RH vient de présenter votre profil à une entreprise pour le poste « ${mission!.poste} » (${mission!.lieu}).`,
+        "Vous suivez sa réponse en direct depuis votre espace candidat. Nous revenons vers vous dès que l'entreprise a donné son avis.",
+      ],
+      lien: "/candidat", bouton: "Suivre ma candidature",
     });
   }
   revalidatePath("/admin/presentations");
@@ -264,4 +281,17 @@ export async function noterReponseLibre(fd: FormData) {
   if (final != null) await prisma.candidat.update({ where: { id: c.candidatId }, data: { scoreTest: final } });
   await prisma.note.create({ data: { candidatId: c.candidatId, type: "NOTE_INTERNE", texte: `Réponse libre notée ${note}/5 — score final ${final}/100.`, auteur: nomAdmin(s) } });
   revalidatePath(`/admin/candidats/${c.candidatId}`);
+}
+
+// ───────── Lien d'accès à l'espace candidat (invitation ou nouveau lien) ─────────
+export async function inviterCandidat(fd: FormData) {
+  const s = await exigerAdmin();
+  const id = txt(fd, "id");
+  const { compteDuCandidat, envoyerLienMotDePasse } = await import("@/lib/comptes-candidat");
+  const compte = await compteDuCandidat(id);
+  if (!compte) redirect(vers(`/admin/candidats/${id}`, "Ce candidat n'a pas d'adresse e-mail (ou l'adresse appartient à un autre type de compte)."));
+  await envoyerLienMotDePasse(compte!, compte!.actif ? "oubli" : "invitation");
+  await prisma.note.create({ data: { candidatId: id, type: "ECHANGE", texte: `Lien d'accès à l'espace candidat envoyé à ${compte!.email}.`, auteur: nomAdmin(s) } });
+  revalidatePath(`/admin/candidats/${id}`);
+  redirect(`/admin/candidats/${id}?ok=${encodeURIComponent("Lien envoyé au candidat ✅")}`);
 }

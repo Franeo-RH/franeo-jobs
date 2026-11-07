@@ -27,7 +27,7 @@ export default async function MesInformations({ searchParams }: { searchParams: 
         <form action={majMonProfil} className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))" }}>
           <div><label className={L}>Prénom *</label><input name="prenom" defaultValue={c.prenom} className={champ} required /></div>
           <div><label className={L}>Nom *</label><input name="nom" defaultValue={c.nom} className={champ} required /></div>
-          <div><label className={L}>Téléphone</label><input name="telephone" defaultValue={c.telephone ?? ""} className={champ} /></div>
+          <div><label className={L}>Téléphone *</label><input name="telephone" type="tel" defaultValue={c.telephone ?? ""} className={champ} required /></div>
           <div><label className={L}>Ville</label><input name="ville" defaultValue={c.ville ?? ""} className={champ} /></div>
           <div><label className={L}>LinkedIn</label><input name="linkedin" defaultValue={c.linkedin ?? ""} className={champ} /></div>
           <div><label className={L}>Poste recherché</label><input name="poste" defaultValue={c.poste ?? ""} className={champ} /></div>

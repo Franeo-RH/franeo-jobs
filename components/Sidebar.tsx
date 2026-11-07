@@ -50,6 +50,12 @@ function rubrique(pathname: string, role: Role): { titre: string; items: Item[] 
         { href: "/admin/presentations/registre", label: "🔒 Journal anti-litiges" },
       ] };
     }
+    if (dans("/admin/communication")) {
+      return { titre: "Communication", items: [
+        { href: "/admin/communication", label: "💬 Messages clients" },
+        { href: "/admin/communication/buddy", label: "🤖 Buddy" },
+      ] };
+    }
     if (dans("/admin/parametres")) {
       return { titre: "Paramètres", items: [
         { href: "/admin/parametres", label: "👤 Mon compte" },
@@ -80,18 +86,21 @@ export default function Sidebar({ role }: { role: Role }) {
   }
 
   return (
-    <aside className="fr-sidebar w-70 min-h-screen bg-white shadow-md p-6 flex flex-col gap-2">
-      <p className="text-xs text-gray-400 font-semibold uppercase mb-4">{r.titre}</p>
-      {r.items.map((it) => (
-        <Link
-          key={it.href}
-          href={it.href}
-          className={`flex items-center justify-between px-4 py-3 rounded-lg font-semibold transition ${actif === it ? "bg-violet-600 text-white" : "text-black hover:bg-gray-100"}`}
-        >
-          <span>{it.label}</span>
-          {!!it.badge && it.badge > 0 && <span className="bg-red-500 text-white text-xs rounded-full px-2 py-0.5">{it.badge}</span>}
-        </Link>
-      ))}
+    <aside className="fr-sidebar" aria-label={r.titre}>
+      <p className="fr-side-titre">{r.titre}</p>
+      {r.items.map((it) => {
+        // « 👥 Liste » : l'icône et le texte séparés pour un alignement propre (même rendu que Franeo RH)
+        const [icone, ...reste] = it.label.split(" ");
+        const aIcone = !!icone && !/[A-Za-zÀ-ÿ0-9]/.test(icone);
+        const estActif = actif === it;
+        return (
+          <Link key={it.href} href={it.href} className={`fr-side-lien${estActif ? " fr-actif" : ""}`} aria-current={estActif ? "page" : undefined}>
+            {aIcone && <span className="fr-side-icone" aria-hidden="true">{icone}</span>}
+            <span className="fr-side-texte">{aIcone ? reste.join(" ") : it.label}</span>
+            {!!it.badge && it.badge > 0 && <span className="fr-side-badge">{it.badge}</span>}
+          </Link>
+        );
+      })}
     </aside>
   );
 }

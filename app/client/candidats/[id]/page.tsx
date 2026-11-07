@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { exigerClient } from "@/lib/session";
 import { journaliser } from "@/lib/registre";
+import { nomPourClient } from "@/lib/dossier-anonyme";
 import { Carte, EnTete, Pastille, champ } from "@/components/Coquille";
 import Alerte from "@/components/Alerte";
 import BoutonAction from "@/components/BoutonAction";
@@ -23,7 +24,7 @@ export default async function DossierCandidat({ params, searchParams }: { params
   // Première consultation : horodatée dans le registre anti-litiges
   if (!p.consulteAt) {
     await prisma.presentation.update({ where: { id: p.id }, data: { consulteAt: new Date() } });
-    await journaliser({ type: "CONSULTATION", detail: `Dossier de ${p.candidat.prenom} ${p.candidat.nom} consulté`, acteur: `${s.prenom} ${s.nom}`.trim(), presentationId: p.id, candidatId: p.candidatId, entrepriseId: s.entrepriseId });
+    await journaliser({ type: "CONSULTATION", detail: `Dossier de ${nomPourClient(p)} consulté`, acteur: `${s.prenom} ${s.nom}`.trim(), presentationId: p.id, candidatId: p.candidatId, entrepriseId: s.entrepriseId });
   }
   const c = p.candidat;
   const entretien = c.entretiens[0];
@@ -31,8 +32,10 @@ export default async function DossierCandidat({ params, searchParams }: { params
   const L = "block text-sm font-semibold mb-1";
   return (
     <>
-      <EnTete titre={`${c.prenom} ${c.nom}`} sous={<><Pastille def={STATUTS_PRESENTATION[p.statut]} /> · {c.poste || c.metier} · mission {p.mission.reference} ({p.mission.poste})</>}>
-        {c.cvNom && <a href={`/api/candidats/${c.id}/cv?presentation=${p.id}`} className="bg-violet-600 text-white px-5 py-2 rounded-lg font-semibold hover:bg-violet-700">📄 Télécharger le CV</a>}
+      <EnTete titre={nomPourClient(p)} sous={<><Pastille def={STATUTS_PRESENTATION[p.statut]} /> · {c.poste || c.metier} · mission {p.mission.reference} ({p.mission.poste})</>}>
+        {p.anonyme && !retenu ? (
+          <a href={`/api/candidats/${c.id}/cv?presentation=${p.id}`} className="bg-violet-600 text-white px-5 py-2 rounded-lg font-semibold hover:bg-violet-700">📄 Télécharger le dossier anonymisé</a>
+        ) : c.cvNom ? <a href={`/api/candidats/${c.id}/cv?presentation=${p.id}`} className="bg-violet-600 text-white px-5 py-2 rounded-lg font-semibold hover:bg-violet-700">📄 Télécharger le CV</a> : null}
       </EnTete>
       <Alerte erreur={sp.erreur} ok={sp.ok ? "Votre retour a bien été transmis à FRANEO RH ✅" : undefined} />
 

@@ -11,7 +11,9 @@ export default async function MissionsClient() {
   const missions = await prisma.mission.findMany({ where: { entrepriseId: s.entrepriseId }, orderBy: { createdAt: "desc" }, include: { _count: { select: { presentations: true } } } });
   return (
     <>
-      <EnTete titre="Mes missions" sous={`${missions.length} mission${missions.length > 1 ? "s" : ""} confiée${missions.length > 1 ? "s" : ""} à FRANEO RH`} />
+      <EnTete titre="Mes missions" sous={`${missions.length} mission${missions.length > 1 ? "s" : ""} confiée${missions.length > 1 ? "s" : ""} à FRANEO RH`}>
+        <Link href="/client/missions/nouvelle" className="bg-violet-600 text-white px-5 py-2 rounded-lg font-semibold hover:bg-violet-700">➕ Nouveau recrutement</Link>
+      </EnTete>
       <div className="bg-white rounded-xl shadow p-6 overflow-x-auto">
         <table className="w-full text-left">
           <thead><tr className="text-sm text-gray-500 border-b"><th className="py-3">Réf.</th><th>Poste</th><th>Lieu</th><th>Salaire</th><th>Candidats présentés</th><th>Statut</th><th>Ouverte le</th></tr></thead>

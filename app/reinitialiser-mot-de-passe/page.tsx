@@ -9,13 +9,14 @@ function Formulaire() {
   const [mdp, setMdp] = useState("");
   const [erreur, setErreur] = useState("");
   const [ok, setOk] = useState(false);
+  const [role, setRole] = useState("");
 
   async function envoyer(e: React.FormEvent) {
     e.preventDefault();
     setErreur("");
     const res = await fetch("/api/auth/reinitialiser-mot-de-passe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, motDePasse: mdp }) });
     const d = await res.json().catch(() => ({}));
-    if (res.ok) setOk(true);
+    if (res.ok) { setOk(true); setRole(d.role || ""); }
     else setErreur(d.erreur || "Impossible de changer le mot de passe.");
   }
 
@@ -23,7 +24,7 @@ function Formulaire() {
     <div className="bg-white rounded-xl shadow p-10 w-full max-w-md">
       <h1 className="text-2xl font-bold mb-2">Nouveau mot de passe</h1>
       {ok ? (
-        <p className="text-green-700 mt-4">Mot de passe modifié. <Link href="/login" className="underline">Se connecter</Link></p>
+        <p className="text-green-700 mt-4">Mot de passe enregistré. <Link href={role === "CANDIDAT" ? "/espace-candidat" : "/login"} className="underline">Se connecter</Link></p>
       ) : (
         <form onSubmit={envoyer} className="flex flex-col gap-4 mt-4">
           <label htmlFor="mdp" className="text-sm font-semibold">Nouveau mot de passe (8 caractères minimum)</label>

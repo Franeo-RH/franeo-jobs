@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import { reponseExcel, dateFR } from "@/lib/export";
 import { whereCandidats } from "@/lib/filtres-candidats";
+import { nomPourClient } from "@/lib/dossier-anonyme";
 import { STATUTS_CANDIDAT, STATUTS_MISSION, STATUTS_OFFRE, STATUTS_PRESENTATION, STATUTS_FACTURE, TYPES_REGISTRE, libelleEtape } from "@/lib/constantes";
 
 export const dynamic = "force-dynamic";
@@ -26,7 +27,7 @@ export async function GET(request: NextRequest) {
     });
     const lignes = pres.map((p) => ({
       "Mission": p.mission.reference, "Poste": p.mission.poste,
-      "Candidat": `${p.candidat.prenom} ${p.candidat.nom}`, "Ville": p.candidat.ville ?? "",
+      "Candidat": nomPourClient(p), "Ville": p.anonyme && p.statut !== "RETENU" ? "" : p.candidat.ville ?? "",
       "Expérience": p.candidat.experience ?? "", "Disponibilité": p.candidat.disponibilite ?? "",
       "Salaire souhaité": p.candidat.salaireSouhaite ?? "", "Préavis": p.candidat.preavis ?? "",
       "Présenté le": dateFR(p.envoyeAt), "Statut": STATUTS_PRESENTATION[p.statut]?.label ?? p.statut,

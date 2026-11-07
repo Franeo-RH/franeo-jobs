@@ -3,6 +3,7 @@ import { exigerAdmin } from "@/lib/session";
 import { Carte, EnTete, champ } from "@/components/Coquille";
 import Alerte from "@/components/Alerte";
 import BoutonAction from "@/components/BoutonAction";
+import { supprimerAcces } from "@/lib/actions/edition";
 import { basculerAcces, creerAdmin } from "@/lib/actions/gestion";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +23,7 @@ export default async function Equipe({ searchParams }: { searchParams: Promise<R
             {equipe.map((u) => (
               <tr key={u.id} className="border-b last:border-0">
                 <td data-label="Nom" className="py-2">{u.prenom} {u.nom}</td><td data-label="E-mail">{u.email}</td><td data-label="Statut">{u.actif ? "Actif" : "Désactivé"}</td>
-                <td data-label="">{u.id !== moi.id && <form action={basculerAcces}><input type="hidden" name="id" value={u.id} /><BoutonAction className="text-sm text-violet-700 underline">{u.actif ? "Désactiver" : "Réactiver"}</BoutonAction></form>}</td>
+                <td data-label="">{u.id !== moi.id && <div className="flex gap-3"><form action={basculerAcces}><input type="hidden" name="id" value={u.id} /><BoutonAction className="text-sm text-violet-700 underline">{u.actif ? "Désactiver" : "Réactiver"}</BoutonAction></form><form action={supprimerAcces}><input type="hidden" name="id" value={u.id} /><BoutonAction confirmation={`Supprimer le compte de ${u.email} ?`} className="text-sm text-red-600 underline">Supprimer</BoutonAction></form></div>}</td>
               </tr>
             ))}
           </tbody>

@@ -7,6 +7,7 @@ import FormulaireCandidature from "@/components/FormulaireCandidature";
 import { ConnexionPourPostuler, profilCandidatConnecte } from "@/components/AccesPostuler";
 import { QUESTIONNAIRES, cleDeLOffre, cleParCategorie, questionnairePublic } from "@/lib/questionnaires";
 import { CATEGORIES } from "@/lib/constantes";
+import { lireQuestionsPerso } from "@/lib/questions-perso";
 
 export const dynamic = "force-dynamic";
 
@@ -54,6 +55,7 @@ export default async function OffrePage({ params, searchParams }: Props) {
         <p className="text-gray-500 mb-6">{profil ? `Connecté en tant que ${profil.prenom} : vos informations sont déjà remplies.` : "Réservé aux candidats connectés à leur espace."}</p>
         {!profil ? <ConnexionPourPostuler retour={`/offres/${offre.slug}${source ? `?source=${encodeURIComponent(source)}` : ""}#postuler`} /> : <FormulaireCandidature
           profil={profil}
+          questionsPerso={ouverte ? lireQuestionsPerso(offre.questionsPerso) : []}
           offre={ouverte ? { id: offre.id, titre: offre.titre, categorie: offre.categorie } : null}
           cleFixe={ouverte ? cle : null}
           questionnaires={Object.fromEntries(Object.keys(QUESTIONNAIRES).map((k) => [k, questionnairePublic(k)]))}

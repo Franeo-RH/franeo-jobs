@@ -81,6 +81,11 @@ model Mission {
   statut        String         @default("OUVERTE") // BROUILLON | OUVERTE | EN_SOURCING | EN_PRESENTATION | POURVUE | CLOTUREE
   consultant    String?
   dateCloture   DateTime?
+  taches        String?        // missions du poste (saisies par le client ou FRANEO RH)
+  profilRecherche String?
+  avantages     String?
+  questionsPerso Json?         // questions personnalisées proposées aux candidats
+  origine       String         @default("FRANEO") // FRANEO | CLIENT (besoin déposé par le client)
   createdAt     DateTime       @default(now())
 
   offres        Offre[]
@@ -111,6 +116,7 @@ model Offre {
   statut        String        @default("BROUILLON") // BROUILLON | PUBLIEE | SUSPENDUE | POURVUE | ARCHIVEE
   diffusion     String[]
   seuilTest     Int           @default(0) // score minimal conseillé au questionnaire (0 = pas de seuil)
+  questionsPerso Json?        // questions personnalisées de l'offre : [{ q, type: "libre" | "ouinon" | "choix", options? }]
   publieeAt     DateTime?
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
@@ -185,6 +191,7 @@ model Candidature {
   noteLibre  Int?      // note du consultant sur la réponse libre (0 à 5)
   commentaireTest String?
   retireeAt  DateTime? // le candidat a retiré sa candidature
+  reponsesPerso Json?  // réponses aux questions personnalisées de l'offre
   createdAt  DateTime  @default(now())
   updatedAt  DateTime  @updatedAt
 
@@ -240,6 +247,7 @@ model Presentation {
   avis           String?          // avis du consultant
   synthese       String?          // synthèse d'entretien
   statut         String           @default("EN_ATTENTE") // EN_ATTENTE | RETENU | REFUSE | A_REVOIR
+  anonyme        Boolean          @default(false) // dossier envoyé sans nom ni coordonnées (jusqu'à ce que le client retienne)
   motifRefus     String?
   feedback       String?
   amelioration   String?
@@ -321,4 +329,24 @@ model DemandeInscription {
   traiteeAt DateTime?
 
   @@index([statut])
+}
+
+// ─────────────────────────────  Buddy  ─────────────────────────────
+
+// Questions posées à Buddy sans réponse, et réponses rédigées par l'équipe FRANEO RH (réutilisées ensuite par Buddy)
+model BuddyQuestion {
+  id         String    @id @default(cuid())
+  question   String
+  cle        String    // question simplifiée (minuscules, sans accents ni mots vides) pour reconnaître la même question
+  reponse    String?
+  lien       String?   // page à proposer avec la réponse (facultatif)
+  statut     String    @default("A_TRAITER") // A_TRAITER | REPONDUE | IGNOREE
+  role       String    // CLIENT | CANDIDAT | ADMIN | PUBLIC
+  auteur     String?
+  nbFois     Int       @default(1)
+  createdAt  DateTime  @default(now())
+  reponduAt  DateTime?
+
+  @@index([statut])
+  @@index([cle])
 }

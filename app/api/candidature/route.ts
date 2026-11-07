@@ -8,6 +8,7 @@ import { planifierRelances } from "@/lib/relances";
 import { envoyerMail, notifierAdmin } from "@/lib/notifications";
 import { getSession } from "@/lib/session";
 import { donneesCv, supprimerAncienCv } from "@/lib/stockage";
+import { lireQuestionsPerso, lireReponsesPerso } from "@/lib/questions-perso";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -144,6 +145,7 @@ export async function POST(request: NextRequest) {
       axes: test ? test.axes : undefined,
       scoreTest: test ? test.score : null,
       aRelire: test ? test.aRelire : false,
+      reponsesPerso: offre && lireQuestionsPerso(offre.questionsPerso).length ? lireReponsesPerso(texte("reponsesPerso", 20000), lireQuestionsPerso(offre.questionsPerso)) : undefined,
       dureeTestSec: test ? Math.min(7200, Math.max(0, parseInt(texte("dureeTestSec", 6), 10) || 0)) || null : null,
     },
   });

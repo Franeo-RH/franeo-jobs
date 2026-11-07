@@ -1,5 +1,6 @@
 import { exigerClient } from "@/lib/session";
 import Coquille from "@/components/Coquille";
+import Buddy from "@/components/Buddy";
 import BandeauDemo from "@/components/BandeauDemo";
 import { estSessionDemo } from "@/lib/demo";
 
@@ -11,6 +12,7 @@ export default async function ClientLayout({ children }: { children: React.React
     <>
       {estSessionDemo(session) && <BandeauDemo />}
       <Coquille session={session}>{children}</Coquille>
+      <Buddy role="CLIENT" />
     </>
   );
 }

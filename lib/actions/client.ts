@@ -7,8 +7,11 @@ import { prisma } from "@/lib/prisma";
 import { exigerClient } from "@/lib/session";
 import { estSessionDemo } from "@/lib/demo";
 import { journaliser } from "@/lib/registre";
-import { notifierAdmin } from "@/lib/notifications";
-import { txt, vers } from "./outils";
+import { envoyerMail, notifierAdmin } from "@/lib/notifications";
+import { liste, nbr, txt, vers } from "./outils";
+import { nouvelleReferenceMission } from "@/lib/references";
+import { jsonQuestionsPerso } from "@/lib/questions-perso";
+import { CATEGORIES, CONTRATS } from "@/lib/constantes";
 
 const nom = (s: { prenom: string; nom: string }) => `${s.prenom} ${s.nom}`.trim();
 
@@ -31,6 +34,13 @@ export async function donnerRetour(fd: FormData) {
     type: "REPONSE", detail: `${libelle}${statut === "REFUSE" ? ` — motif : ${motif}` : ""}${txt(fd, "feedback") ? ` — « ${txt(fd, "feedback")} »` : ""}`,
     acteur: nom(s), presentationId: id, candidatId: p!.candidatId, entrepriseId: s.entrepriseId,
   });
+  if (statut === "RETENU" && p!.candidat.email && !estSessionDemo(s)) {
+    await envoyerMail({
+      a: p!.candidat.email, sujet: "Une entreprise souhaite aller plus loin avec vous", titre: `Bonjour ${p!.candidat.prenom},`,
+      lignes: [`L'entreprise à qui nous avons présenté votre profil pour le poste « ${p!.mission.poste} » souhaite poursuivre.`, "Votre consultant FRANEO RH vous contacte très vite pour organiser la suite."],
+      lien: "/candidat", bouton: "Voir ma candidature",
+    });
+  }
   if (statut === "RETENU") {
     const c = await prisma.candidature.findFirst({ where: { candidatId: p!.candidatId, missionId: p!.missionId } });
     if (c && c.etape === "PRESENTE") await prisma.candidature.update({ where: { id: c.id }, data: { etape: "ENTRETIEN_CLIENT" } });
@@ -71,4 +81,34 @@ export async function changerMotDePasseClient(fd: FormData) {
   if (txt(fd, "nouveau").length < 8) redirect(vers("/client/profil", "Le nouveau mot de passe doit faire 8 caractères minimum."));
   await prisma.utilisateur.update({ where: { id: s.id }, data: { motDePasse: await bcrypt.hash(txt(fd, "nouveau"), 10) } });
   redirect("/client/profil?ok=1");
+}
+
+// Le client décrit son besoin : la mission est créée et l'offre d'emploi sera préremplie avec ces informations
+export async function creerBesoinClient(fd: FormData) {
+  const s = await exigerClient();
+  const poste = txt(fd, "poste");
+  const lieu = txt(fd, "lieu");
+  if (!poste || !lieu || !txt(fd, "description")) redirect(vers("/client/missions/nouvelle", "Le poste, le lieu et la description sont obligatoires."));
+  const categorie = txt(fd, "categorie");
+  const contrat = txt(fd, "contrat");
+  const m = await prisma.mission.create({
+    data: {
+      reference: await nouvelleReferenceMission(), entrepriseId: s.entrepriseId, poste, lieu, origine: "CLIENT", statut: "OUVERTE",
+      categorie: (CATEGORIES as readonly string[]).includes(categorie) ? categorie : "Autres",
+      contrat: CONTRATS.includes(contrat) ? contrat : "CDI", nbPostes: Math.max(1, Math.round(nbr(fd, "nbPostes") ?? 1)),
+      salaireMin: nbr(fd, "salaireMin"), salaireMax: nbr(fd, "salaireMax"), competences: liste(fd, "competences"),
+      description: txt(fd, "description"), taches: txt(fd, "taches") || null, profilRecherche: txt(fd, "profilRecherche") || null,
+      avantages: txt(fd, "avantages") || null, questionsPerso: jsonQuestionsPerso(txt(fd, "questionsPerso")),
+    },
+  });
+  await journaliser({ type: "ECHANGE", detail: `Nouveau besoin de recrutement déposé : ${poste} (${lieu}) — ${m.reference}`, acteur: nom(s), entrepriseId: s.entrepriseId });
+  if (!estSessionDemo(s)) {
+    await notifierAdmin({
+      sujet: `Nouveau besoin client : ${poste} — ${s.entreprise?.nom}`, titre: "📋 Nouveau besoin de recrutement",
+      lignes: [`${s.entreprise?.nom} · ${poste} · ${lieu}`, "Les informations saisies par le client préremplissent l'offre d'emploi : relisez-la puis publiez."],
+      lien: `/admin/offres/nouveau?missionId=${m.id}`,
+    });
+  }
+  revalidatePath("/client/missions");
+  redirect(`/client/missions/${m.id}?ok=1`);
 }
