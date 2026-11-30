@@ -33,7 +33,7 @@ const libMission = (m: { reference: string; poste: string }) => `${m.reference} 
 const refDuFiltre = (v: string | null) => (v ?? "").split(" · ")[0];
 
 /** Lien « choisir mon mot de passe » (valable 7 jours) pour un contact client ou un consultant */
-async function inviter(u: { id: string; email: string; prenom: string }, titre: string, lignes: string[]) {
+export async function inviter(u: { id: string; email: string; prenom: string }, titre: string, lignes: string[]) {
   const token = randomBytes(32).toString("hex");
   await prisma.tokenReset.create({ data: { token, utilisateurId: u.id, expireAt: new Date(Date.now() + 7 * 86400000) } });
   const ok = await envoyerMail({ a: u.email, sujet: titre, titre: `Bonjour ${u.prenom},`, lignes, lien: `${APP_URL}/reinitialiser-mot-de-passe?token=${token}`, bouton: "Choisir mon mot de passe" });
