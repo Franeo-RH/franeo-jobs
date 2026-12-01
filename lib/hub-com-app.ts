@@ -17,3 +17,17 @@ export async function profilInfos(): Promise<ProfilInfos> {
   if (!s) return null;
   return { id: s.id, admin: s.role === "ADMIN", cibles: s.role === "CANDIDAT" ? ["CANDIDATS"] : ["CLIENTS"], entrepriseId: s.entrepriseId, intervention: (await cookies()).has("franeo_intervention") };
 }
+
+// Codes de réduction : remise sur les honoraires facturés du mois (la suite dépend des recrutements)
+export const FUTUR_CONNU = false;
+export async function basesMensuelles(clientIds: string[], mois: string[]) {
+  const cles = [...mois].sort();
+  const [a0, m0] = cles[0].split("-").map(Number), [a1, m1] = cles[cles.length - 1].split("-").map(Number);
+  const f = await prisma.facture.findMany({ where: { entrepriseId: { in: clientIds }, dateEmbauche: { gte: new Date(a0, m0 - 1, 1), lt: new Date(a1, m1, 1) } }, select: { entrepriseId: true, dateEmbauche: true, honoraires: true } });
+  const out: Record<string, Record<string, number>> = {};
+  for (const x of f) {
+    const k = `${x.dateEmbauche.getFullYear()}-${String(x.dateEmbauche.getMonth() + 1).padStart(2, "0")}`;
+    (out[x.entrepriseId] ??= {})[k] = (out[x.entrepriseId][k] ?? 0) + x.honoraires;
+  }
+  return out;
+}
