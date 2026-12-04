@@ -119,7 +119,7 @@ export default function Navbar({ role, prenom }: NavbarProps) {
     <nav className="fr-nav">
       <div className="fr-nav-barre">
         <Link href={{ ADMIN: "/admin/dashboard", CLIENT: "/client/dashboard", CANDIDAT: "/candidat", PUBLIC: "/offres" }[role]} className="fr-nav-logo" aria-label="Accueil Franeo Jobs">
-          <Image src="/FRANEO-Jobs-Logo.png" alt="Franeo Jobs" width={46} height={56} style={{ objectFit: "contain" }} priority />
+          <Image src="/FRANEO-Jobs-Logo.png" alt="Franeo Jobs" width={46} height={56} className="fr-nav-logo-img" priority />
         </Link>
 
         {/* Ordinateur : onglets centrés */}
@@ -132,9 +132,11 @@ export default function Navbar({ role, prenom }: NavbarProps) {
           ))}
         </div>
 
-        <div className="fr-nav-profil">
-          <span className="fr-nav-prenom">{role === "PUBLIC" ? "Bienvenue" : prenom || " "}</span>
-          {profil}
+        <div className="fr-nav-droite">
+          <div className="fr-nav-profil">
+            <span className="fr-nav-prenom">{role === "PUBLIC" ? "Bienvenue" : prenom || " "}</span>
+            {profil}
+          </div>
         </div>
 
         {/* Téléphone : bouton menu */}

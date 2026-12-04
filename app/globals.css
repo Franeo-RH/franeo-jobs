@@ -12,25 +12,6 @@ body {
 }
 
 /* =========================================================
-   Barre latérale (rubriques de chaque onglet)
-   ========================================================= */
-.fr-sidebar {
-  width: 248px; flex-shrink: 0; align-self: flex-start; position: sticky; top: 0;
-  height: 100vh; overflow-y: auto; background: #ffffff; border-right: 1px solid #eef0f3;
-  padding: 18px 12px; display: flex; flex-direction: column; gap: 2px;
-}
-.fr-side-titre { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #9ca3af; margin: 0 10px 10px; }
-.fr-side-lien {
-  display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px;
-  color: #374151; font-size: 14px; font-weight: 600; text-decoration: none; transition: background 0.15s, color 0.15s;
-}
-.fr-side-lien:hover { background: #f5f3ff; color: #6d28d9; }
-.fr-side-lien.fr-actif { background: #f5f3ff; color: #6d28d9; box-shadow: inset 3px 0 0 #7c3aed; }
-.fr-side-icone { width: 22px; text-align: center; flex-shrink: 0; }
-.fr-side-texte { flex: 1; min-width: 0; }
-.fr-side-badge { background: #ef4444; color: #ffffff; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 1px 7px; }
-
-/* =========================================================
    Espace salarié : rubriques par thème
    ========================================================= */
 .fr-es-page { max-width: 1100px; margin: 0 auto; padding: 16px; }
@@ -79,55 +60,6 @@ body {
 }
 
 /* =========================================================
-   Barre de navigation
-   ========================================================= */
-.fr-nav { background: #000000; color: #ffffff; width: 100%; position: relative; z-index: 50; padding-top: env(safe-area-inset-top); }
-.fr-nav-barre {
-  display: grid; grid-template-columns: minmax(150px, 1fr) auto minmax(150px, 1fr);
-  align-items: center; gap: 16px; padding: 10px 24px;
-}
-.fr-nav-logo { flex-shrink: 0; display: flex; align-items: center; justify-self: start; }
-/* Onglets : une seule ligne, au centre */
-.fr-nav-liens { display: flex; align-items: stretch; justify-content: center; gap: 6px; flex-wrap: nowrap; }
-.fr-nav-lien {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-  min-width: 78px; padding: 8px 10px; border-radius: 12px; white-space: nowrap;
-  background: rgba(255, 255, 255, 0.15); color: #ffffff; text-decoration: none;
-  font-size: 12px; font-weight: 600; transition: background 0.15s;
-}
-.fr-nav-lien:hover { background: rgba(124, 58, 237, 0.45); }
-.fr-nav-lien.fr-actif { background: #7c3aed; }
-.fr-nav-profil { justify-self: end; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; min-width: 0; }
-.fr-nav-prenom { color: #ffffff; font-size: 14px; font-weight: 700; }
-.fr-nav-petit { color: #d1d5db; font-size: 12px; text-decoration: none; white-space: nowrap; }
-.fr-nav-petit:hover { color: #c4b5fd; }
-.fr-nav-theme { background: none; border: none; color: #d1d5db; font-size: 12px; font-weight: 600; cursor: pointer; padding: 0; white-space: nowrap; }
-.fr-nav-theme:hover { color: #c4b5fd; }
-.fr-nav-deco { background: none; border: none; color: #f87171; font-size: 12px; font-weight: 600; cursor: pointer; padding: 0; }
-.fr-burger { display: none; background: none; border: none; color: #ffffff; cursor: pointer; padding: 8px; border-radius: 8px; }
-.fr-menu-mobile { display: none; }
-
-@media (max-width: 1100px) {
-  .fr-nav-liens, .fr-nav-profil { display: none; }
-  .fr-burger { display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; justify-self: end; }
-  .fr-nav-barre { padding: 8px 16px; grid-template-columns: 1fr auto; }
-  .fr-menu-mobile { display: block; border-top: 1px solid #262626; padding: 12px 16px 16px; }
-  .fr-menu-grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .fr-menu-lien {
-    display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 12px;
-    border-radius: 12px; background: rgba(255, 255, 255, 0.12); color: #ffffff;
-    text-decoration: none; font-size: 15px; font-weight: 600;
-  }
-  .fr-menu-lien.fr-actif { background: #7c3aed; }
-  .fr-menu-installer {
-    display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; margin-top: 10px;
-    background: #ffffff; color: #111827; border: none; border-radius: 12px; font-weight: 700; font-size: 15px; cursor: pointer;
-  }
-  .fr-menu-pied { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; color: #d1d5db; font-size: 14px; flex-wrap: wrap; }
-  .fr-menu-pied .fr-nav-deco, .fr-menu-pied .fr-nav-petit, .fr-menu-pied .fr-nav-theme { font-size: 14px; }
-}
-
-/* =========================================================
    Indicateur de chargement (affiché dès le clic)
    ========================================================= */
 .fr-chargement { position: relative; min-height: 60vh; }
@@ -153,23 +85,6 @@ body {
   main [class*="min-w-"] { min-width: 0 !important; }
   main img { max-width: 100%; height: auto; }
 
-  /* Barre latérale + contenu : l'un sous l'autre */
-  div.flex:has(> aside.fr-sidebar) { flex-direction: column; }
-  /* Barre latérale : une ligne d'onglets qui défile, collée en haut */
-  aside.fr-sidebar {
-    position: sticky; top: 0; z-index: 40;
-    width: 100%; height: auto; flex-direction: row; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
-    gap: 6px; padding: 8px 12px; border-right: none; border-bottom: 1px solid #e5e7eb;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04); scrollbar-width: none;
-  }
-  aside.fr-sidebar::-webkit-scrollbar { display: none; }
-  aside.fr-sidebar .fr-side-titre { display: none; }
-  aside.fr-sidebar .fr-side-lien {
-    flex-shrink: 0; padding: 7px 12px; font-size: 13px; border-radius: 999px;
-    border: 1px solid #e5e7eb; box-shadow: none; white-space: nowrap;
-  }
-  aside.fr-sidebar .fr-side-lien.fr-actif { background: #7c3aed; color: #ffffff; border-color: #7c3aed; box-shadow: none; }
-  aside.fr-sidebar .fr-side-lien.fr-actif .fr-side-badge { background: #ffffff; color: #dc2626; }
 
   /* Contenu plus compact */
   main { padding: 12px !important; min-width: 0; width: 100%; box-sizing: border-box; }

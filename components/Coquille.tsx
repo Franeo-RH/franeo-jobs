@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Navbar from "@/components/Navbar";
 import Sidebar from "@/components/Sidebar";
 
@@ -7,9 +8,9 @@ export default function Coquille({ session, children, pied }: { session: { role:
   return (
     <div className="min-h-screen bg-gray-100">
       <Navbar role={role} prenom={session.prenom} />
-      <div className="flex">
-        <Sidebar role={role} />
-        <main className="flex-1 p-4 md:p-10" style={{ minWidth: 0 }}>{children}{pied}</main>
+      <div className="fr-cadre">
+        <Suspense><Sidebar role={role} /></Suspense>
+        <main className="fr-contenu p-4 md:p-10">{children}{pied}</main>
       </div>
     </div>
   );

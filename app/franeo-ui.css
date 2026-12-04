@@ -1,0 +1,197 @@
+/* =========================================================
+   Franeo UI : structure commune à toutes les apps FRANEO
+   (barre noire en haut, rubriques à gauche sur ordinateur, menu déroulant sur téléphone).
+   Seules les couleurs changent d'une app à l'autre : définies dans :root par chaque app.
+   ========================================================= */
+:root {
+  /* Couleurs de Franeo Jobs (seule différence avec les autres apps FRANEO) */
+  --fr-accent: #7c3aed;
+  --fr-accent-fonce: #6d28d9;
+  --fr-accent-clair: #f5f3ff;
+  --fr-accent-halo: #ede9fe;
+  --fr-accent-vif: #a78bfa;
+}
+
+/* Rubriques à gauche + contenu */
+.fr-cadre { display: flex; align-items: flex-start; min-height: calc(100vh - 80px); }
+.fr-contenu { flex: 1; min-width: 0; }
+@media (max-width: 768px) {
+  .fr-cadre { flex-direction: column; align-items: stretch; }
+  .fr-cadre > .fr-contenu { width: 100%; box-sizing: border-box; }
+  aside.fr-sidebar { display: none !important; }
+}
+
+/* =========================================================
+   Barre latérale (rubriques de chaque onglet)
+   ========================================================= */
+.fr-sidebar {
+  width: 248px; flex-shrink: 0; align-self: flex-start; position: sticky; top: 0;
+  height: 100vh; overflow-y: auto; background: #ffffff; border-right: 1px solid #eef0f3;
+  padding: 18px 12px; display: flex; flex-direction: column; gap: 2px;
+}
+.fr-side-titre { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #9ca3af; margin: 0 10px 10px; }
+.fr-side-lien {
+  display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px;
+  color: #374151; font-size: 14px; font-weight: 600; text-decoration: none; transition: background 0.15s, color 0.15s;
+}
+.fr-side-lien:hover { background: var(--fr-accent-clair); color: var(--fr-accent-fonce); }
+.fr-side-lien.fr-actif { background: var(--fr-accent-clair); color: var(--fr-accent-fonce); box-shadow: inset 3px 0 0 var(--fr-accent); }
+.fr-side-icone { width: 22px; text-align: center; flex-shrink: 0; }
+.fr-side-texte { flex: 1; min-width: 0; }
+.fr-side-groupe { position: relative; }
+.fr-side-groupe-titre {
+  width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: none; background: none; cursor: pointer;
+  border-radius: 10px; color: #374151; font-size: 14px; font-weight: 600; text-align: left; font-family: inherit;
+  transition: background 0.15s, color 0.15s;
+}
+.fr-side-groupe-titre:hover, .fr-side-groupe-titre.fr-ouvert { background: var(--fr-accent-clair); color: var(--fr-accent-fonce); }
+.fr-side-groupe-titre.fr-actif { color: var(--fr-accent-fonce); box-shadow: inset 3px 0 0 var(--fr-accent); background: var(--fr-accent-clair); }
+.fr-side-groupe-fleche { font-size: 18px; line-height: 1; color: #9ca3af; transition: transform .15s; }
+.fr-side-groupe-titre.fr-ouvert .fr-side-groupe-fleche { transform: translateX(2px); color: var(--fr-accent); }
+/* Volet ouvert à droite de la barre latérale */
+.fr-side-volet {
+  position: fixed; z-index: 60; width: 250px; max-height: min(420px, calc(100vh - 16px)); overflow-y: auto;
+  background: #ffffff; border: 1px solid #eef0f3; border-radius: 14px; padding: 8px;
+  box-shadow: 0 12px 32px rgba(17, 24, 39, 0.14), 0 2px 6px rgba(17, 24, 39, 0.06);
+  display: flex; flex-direction: column; gap: 2px; animation: fr-volet .12s ease-out;
+}
+/* Pont invisible entre le titre et le volet : la souris peut traverser l'écart sans le fermer */
+.fr-side-volet::before { content: ""; position: absolute; left: -10px; top: 0; bottom: 0; width: 10px; }
+.fr-side-volet-titre { margin: 4px 10px 6px; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #9ca3af; }
+@keyframes fr-volet { from { opacity: 0; transform: translateX(-4px); } to { opacity: 1; transform: none; } }
+.fr-deroulant-groupe { margin: 10px 4px 4px; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #9ca3af; }
+.fr-side-pied { margin-top: auto; padding: 24px 4px 6px; display: flex; justify-content: center; }
+.fr-side-logo-client { max-width: 100%; max-height: 110px; object-fit: contain; background: #ffffff; border: 1px solid #eef0f3; border-radius: 12px; padding: 8px 12px; }
+.fr-side-badge { background: #ef4444; color: #ffffff; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 1px 7px; }
+
+/* =========================================================
+   Téléphone : rubriques dans un menu déroulant (remplace la barre latérale)
+   ========================================================= */
+.fr-deroulant { display: none; }
+.fr-es-mobile { display: none; }
+@media (max-width: 768px) {
+  .fr-deroulant {
+    display: block; position: sticky; top: 0; z-index: 45; background: #ffffff;
+    border-bottom: 1px solid #e5e7eb; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); padding: 8px 12px;
+  }
+  .fr-deroulant-bouton {
+    width: 100%; display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 6px 14px;
+    border: 1px solid #e5e7eb; border-radius: 14px; background: #ffffff; color: #111827;
+    font-size: 16px; font-weight: 700; cursor: pointer; text-align: left;
+  }
+  .fr-deroulant.ouvert .fr-deroulant-bouton { border-color: var(--fr-accent); box-shadow: 0 0 0 3px var(--fr-accent-halo); }
+  .fr-deroulant-petit { display: block; font-size: 10px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: #9ca3af; }
+  .fr-deroulant-fleche { margin-left: auto; font-size: 18px; color: var(--fr-accent); transition: transform 0.2s; }
+  .fr-deroulant.ouvert .fr-deroulant-fleche { transform: rotate(180deg); }
+  .fr-deroulant-fond { position: fixed; inset: 0; background: rgba(17, 24, 39, 0.35); z-index: 44; }
+  .fr-deroulant-panneau {
+    position: absolute; left: 8px; right: 8px; top: calc(100% - 2px); z-index: 46; background: #ffffff;
+    border-radius: 16px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22); padding: 8px;
+    max-height: calc(100vh - 140px); overflow-y: auto; animation: fr-apparait 0.15s ease-out;
+  }
+  .fr-deroulant-groupe { font-size: 11px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: #9ca3af; margin: 12px 12px 4px; }
+  .fr-deroulant-groupe:first-child { margin-top: 4px; }
+  .fr-deroulant-lien {
+    display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 10px 12px;
+    border: none; border-radius: 12px; background: none; color: #374151; font-size: 15px; font-weight: 600;
+    text-decoration: none; text-align: left; cursor: pointer;
+  }
+  .fr-deroulant-lien:active { background: #f3f4f6; }
+  .fr-deroulant-lien.fr-actif { background: var(--fr-accent-clair); color: var(--fr-accent-fonce); box-shadow: inset 3px 0 0 var(--fr-accent); }
+  .fr-deroulant-pied {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    border-top: 1px solid #f3f4f6; margin-top: 8px; padding: 12px 12px 4px; font-size: 14px; color: #6b7280;
+  }
+  .fr-deroulant-pied .fr-nav-petit, .fr-deroulant-pied .fr-nav-theme { color: #374151; font-size: 14px; }
+  .fr-deroulant-pied .fr-nav-deco { color: #dc2626; font-size: 14px; }
+}
+
+
+/* =========================================================
+   Barre de navigation
+   ========================================================= */
+.fr-nav { background: #000000; color: #ffffff; width: 100%; position: relative; z-index: 50; padding-top: env(safe-area-inset-top); }
+.fr-nav-barre {
+  display: grid; grid-template-columns: minmax(150px, 1fr) auto minmax(150px, 1fr);
+  align-items: center; gap: 16px; padding: 10px 24px;
+}
+.fr-nav-logo { flex-shrink: 0; display: flex; align-items: center; justify-self: start; transition: transform 0.2s; }
+.fr-nav-logo:hover { transform: scale(1.03); }
+.fr-nav-logo-img { height: 60px; width: auto; object-fit: contain; }
+/* Onglets : une seule ligne, au centre */
+.fr-nav-liens { display: flex; align-items: stretch; justify-content: center; gap: 6px; flex-wrap: nowrap; }
+.fr-nav-lien {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  min-width: 78px; padding: 8px 10px; border-radius: 12px; white-space: nowrap;
+  background: rgba(255, 255, 255, 0.15); color: #ffffff; text-decoration: none;
+  font-size: 12px; font-weight: 600; transition: background 0.15s;
+}
+.fr-nav-lien:hover { background: color-mix(in srgb, var(--fr-accent) 45%, transparent); }
+.fr-nav-lien.fr-actif { background: var(--fr-accent); }
+.fr-nav-droite { justify-self: end; display: flex; align-items: center; gap: 14px; min-width: 0; }
+.fr-nav-logo-client { height: 76px; max-width: 300px; object-fit: contain; background: #ffffff; border-radius: 10px; padding: 4px 10px; }
+.fr-nav-profil { justify-self: end; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; min-width: 0; }
+.fr-nav-prenom { color: #ffffff; font-size: 14px; font-weight: 700; }
+.fr-nav-petit { color: #d1d5db; font-size: 12px; text-decoration: none; white-space: nowrap; }
+.fr-nav-petit:hover { color: var(--fr-accent-vif); }
+.fr-nav-theme { background: none; border: none; color: #d1d5db; font-size: 12px; font-weight: 600; cursor: pointer; padding: 0; white-space: nowrap; }
+.fr-nav-theme:hover { color: var(--fr-accent-vif); }
+.fr-nav-deco { background: none; border: none; color: #f87171; font-size: 12px; font-weight: 600; cursor: pointer; padding: 0; }
+.fr-burger { display: none; background: none; border: none; color: #ffffff; cursor: pointer; padding: 8px; border-radius: 8px; }
+.fr-menu-mobile { display: none; }
+
+@media (max-width: 1100px) {
+  .fr-nav-liens, .fr-nav-profil { display: none; }
+  .fr-burger { display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; justify-self: end; }
+  .fr-nav-barre { padding: 8px 16px; grid-template-columns: 1fr auto auto; }
+  .fr-nav-logo-client { height: 52px; max-width: 170px; }
+  .fr-nav-logo-img { height: 44px; }
+  .fr-menu-mobile { display: block; border-top: 1px solid #262626; padding: 12px 16px 16px; }
+  .fr-menu-grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .fr-menu-lien {
+    display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 12px;
+    border-radius: 12px; background: rgba(255, 255, 255, 0.12); color: #ffffff;
+    text-decoration: none; font-size: 15px; font-weight: 600;
+  }
+  .fr-menu-lien.fr-actif { background: var(--fr-accent); }
+  .fr-menu-installer {
+    display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; margin-top: 10px;
+    background: #ffffff; color: #111827; border: none; border-radius: 12px; font-weight: 700; font-size: 15px; cursor: pointer;
+  }
+  .fr-menu-pied { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; color: #d1d5db; font-size: 14px; flex-wrap: wrap; }
+  .fr-menu-pied .fr-nav-deco, .fr-menu-pied .fr-nav-petit, .fr-menu-pied .fr-nav-theme { font-size: 14px; }
+}
+
+
+/* =========================================================
+   Indicateur de chargement (affiché dès le clic)
+   ========================================================= */
+.fr-chargement { position: relative; min-height: 60vh; }
+.fr-chargement-barre {
+  position: fixed; top: 0; left: 0; height: 3px; width: 40%; background: var(--fr-accent); z-index: 100;
+  animation: fr-barre 1s ease-in-out infinite;
+}
+.fr-chargement-centre { display: flex; align-items: center; justify-content: center; gap: 12px; padding-top: 25vh; color: #6b7280; font-size: 15px; }
+.fr-spinner {
+  width: 26px; height: 26px; border-radius: 50%;
+  border: 3px solid var(--fr-accent-halo); border-top-color: var(--fr-accent);
+  animation: fr-tourne 0.8s linear infinite;
+}
+@keyframes fr-tourne { to { transform: rotate(360deg); } }
+@keyframes fr-barre { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
+
+
+/* Tableaux en fiches sur téléphone : déjà gérés par la feuille de style de l'app */
+
+/* Étiquette d'offre dans les rubriques (ex. « Pro ») */
+.fr-side-etiquette { font-size: 10px; font-weight: 700; border-radius: 999px; padding: 1px 6px; background: var(--fr-accent-clair); color: var(--fr-accent-fonce); white-space: nowrap; }
+.fr-actif .fr-side-etiquette { background: #ffffff; }
+/* Icônes des onglets (image, emoji ou dessin) */
+.fr-nav-ico { width: 18px; height: 18px; object-fit: contain; filter: invert(1); }
+.fr-menu-lien .fr-nav-ico { width: 22px; height: 22px; }
+.fr-nav-emoji { font-size: 17px; line-height: 18px; }
+.fr-nav-lien .fr-nav-badge, .fr-menu-lien .fr-nav-badge { background: #ef4444; color: #ffffff; font-size: 10px; font-weight: 800; border-radius: 999px; padding: 0 6px; line-height: 16px; }
+.fr-nav-lien { position: relative; }
+.fr-nav-lien .fr-nav-badge { position: absolute; top: 2px; right: 4px; }
+.fr-menu-lien .fr-nav-badge { margin-left: auto; font-size: 12px; }
+.fr-nav-form { display: contents; }
